@@ -1,13 +1,13 @@
 import { render } from "@testing-library/react";
 import { Provider } from "react-redux";
 import { BrowserRouter } from "react-router-dom";
-import { store } from "./store";
+import store from "store";
 
-const Porvedores = ({ children }) => {
+const Porvedores = ({ children }) => (
   <Provider store={store}>
     <BrowserRouter>{children}</BrowserRouter>
-  </Provider>;
-};
+  </Provider>
+);
 
 export const renderComProvedores = (ui, options) => {
   render(ui, {

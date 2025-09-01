@@ -1,9 +1,12 @@
 import Home from ".";
-import { render } from "../../tests-utils";
+import { render, screen } from "tests-utils";
+jest.mock("services/categorias");
 
-describe("Testando página home", () => {
-  test("testando", () => {
+describe("Testando página Home", () => {
+  test("deve renderizar com categorias", async () => {
     render(<Home />);
-    expect(true).toBeTruthy();
+    const categorias = await screen.findAllByTestId("home-categorias");
+
+    expect(categorias).toHaveLength(2);
   });
 });
