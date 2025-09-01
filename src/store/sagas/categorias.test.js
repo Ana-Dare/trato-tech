@@ -1,6 +1,8 @@
-const { observarCategorias } = require("./categorias");
-import { call } from "redux-saga/effects";
+const { observarCategorias, categoriasSaga } = require("./categorias");
+import { createMockTask } from "@redux-saga/testing-utils";
+import { call, cancel, take } from "redux-saga/effects";
 import categoriasService from "services/categorias";
+import { adicionarTodasAsCategorias } from "store/reducers/categorias";
 
 describe("Testando categorias saga", () => {
   describe("workers", () => {
@@ -8,11 +10,30 @@ describe("Testando categorias saga", () => {
       const funcaoGeradora = observarCategorias();
       const funcaoEsperada = call(categoriasService.buscar);
 
-      funcaoGeradora.next()
+      funcaoGeradora.next();
 
       const funcaoExecutada = funcaoGeradora.next(); //delay
 
       expect(funcaoExecutada.value).toEqual(funcaoEsperada);
+    });
+  });
+  describe("watchers", () => {
+    test("Deve executar a tarefa corretamente", () => {
+      const funcaoGeradora = categoriasSaga();
+      funcaoGeradora.next();
+      const funcaoEsperada = take(adicionarTodasAsCategorias);
+
+      expect(funcaoGeradora.next().value).toEqual(funcaoEsperada);
+    });
+
+    test("Deve executar a tarefa apena uma vez", () => {
+      const funcaoGeradora = categoriasSaga();
+      const mockTarefa = createMockTask();
+      funcaoGeradora.next();
+      const funcaoCancelarEsperada = cancel(mockTarefa.cancel());
+      funcaoGeradora.next();
+
+      expect(funcaoGeradora.next().value).toEqual(funcaoCancelarEsperada);
     });
   });
 });
